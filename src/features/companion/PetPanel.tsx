@@ -74,9 +74,11 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
       walkReady={walkReady} floating={floating} onWalkStart={setWalkReady}
       onWalkComplete={completeWalk} interactions={interactions} alert={urgent} />
     {welcome && !floating && <p className="welcome-message" role="status">Welcome home, {state.pet.name}!</p>}
-    {state.pet.adopted && !walking && <HappyBone score={state.happiness.score} name={state.pet.name} floating={floating} />}
+    {!floating && state.pet.adopted && !walking && <HappyBone score={state.happiness.score} name={state.pet.name} floating={false} />}
     {floating && state.pet.adopted && <BoneQuestToy state={state} onExpandedChange={onToyExpanded} />}
     <DogDeveloperControls pose={pose} disabled={busy || !ready} onPose={() => void run(changePose, "")} onPreview={preview} />
+    {/* Floating: below the toy and controls, because the quest toy tucks up under the dog. */}
+    {floating && state.pet.adopted && !walking && <HappyBone score={state.happiness.score} name={state.pet.name} floating />}
     {!state.pet.adopted ? <form onSubmit={(event) => {
       event.preventDefault();
       void run(async () => { await dispatch({ type: "adopt", name, personality: randomPersonality(), color: coat }); setWalkReady(false); setWalking(true); setWelcome(true); }, "");
