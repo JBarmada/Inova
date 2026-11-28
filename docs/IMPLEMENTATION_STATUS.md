@@ -1,3 +1,7 @@
+## Claude with local Gemma fallback — November 28, 2026
+
+Branch `feature/companion-extras` (from GitHub main `fbcc5a5`). Chat and quest planning ask Claude first when an Anthropic key is saved in Settings (home), and fall back to local Gemma 3 4B through Ollama otherwise or on any Claude failure. Settings shows "Claude, then Gemma" or "Local Gemma" and Claude's last problem. Rust tests cover schema conversion and reply handling; 467 app tests pass. Ollama 0.40.19 was installed on the development Mac with `gemma3:4b`. **Not yet run against the live Claude API** (no key on this Mac).
+
 ## Integrated playtest candidate — November 26, 2026
 
 The latest local build-out (including themed quest classification and rewards, 37 provisional costume looks, fitted legacy wardrobe, shared chat/AI bridge, and animation improvements) is reconciled with the latest fetched main and teammate native-float branch. Identical wardrobe try-on and v36 loaf work was not reimplemented. The v37 alternative rise is retained for review, not enabled. The original checkout and experimental review art were not overwritten. See [main consolidation](MAIN_CONSOLIDATION.md).

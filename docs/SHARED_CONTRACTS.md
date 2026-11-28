@@ -137,6 +137,12 @@ The floating controls follow the toy/menu in layout. Opening the toy hides its s
 
 Quest titles and durations (1–120 whole minutes) can be edited until completion or dismissal; editing retains IDs, status, source evidence, and rewards. Memory edits retain the entry ID, date, permission, and quest link. A changed memory invalidates copied quest rationale and removes that memory source ID, matching the revocation/deletion cleanup boundary. Unchanged text preserves references.
 
+## Claude first, local Gemma fallback (November 28, 2026)
+
+- `local_quest`, `local_quest_plan` and `local_companion_reply` keep their system prompts and JSON schemas. When an Anthropic key is available (`ANTHROPIC_API_KEY`, or saved through Settings by `save_ai_key` into the app data folder with owner-only permissions), each first sends the same prompt and schema to Claude (`claude-opus-5-5`, effort low, JSON-schema output with `additionalProperties: false`, numeric/length bounds left to the existing validators, server-side refusal fallback). Claude's JSON text is returned in the same shape as Ollama's, so frontend parsing and validation are unchanged.
+- Without a key, or if Claude fails for any reason (bad key, offline, busy, refusal, cut-off), the command falls through to Ollama exactly as before. `ai_provider_status` reports whether a key is set and Claude's last error, shown in Settings.
+- The webview can save, remove or check the key, never read it. Records sent are the ones the existing commands already send; nothing new is added.
+
 ## Local planner extension (build-out worktree)
 
 Quest planner labels include `sample` and `local`. Local requests use the Rust loopback Ollama boundary and up to three allowed memories. Proposals carry the sent memory text as transient dispatch-only verification; saving rejects changed/revoked evidence. The snapshot is not persisted. Editing, revoking or deleting supporting memories removes local-model title and rationale and their source reference. Manual acceptance, completion and rewards remain deterministic. Older app builds cannot parse quests labeled local.

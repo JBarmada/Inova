@@ -41,7 +41,7 @@
 
 - Use Tauri 2 + Rust + React + TypeScript + Vite. Target Windows and Mac; the three-person team has a December 1, 2026 deadline. Do not scaffold a competing app.
 - Read docs/ARCHITECTURE.md, docs/SHARED_CONTRACTS.md, docs/TEAM_PLAN.md, and your track handoff before changing code. Use the existing store and actions; coordinate persisted schema changes and migrations.
-- The live model provider, budget, and external integrations remain undecided. Keep the sample planner explicitly labeled and runnable.
+- AI providers (November 28, 2026): chat and quest planning use local Gemma through Ollama; if the user saves an Anthropic API key in Settings, the same commands ask Claude first and fall back to Gemma. The key stays in the Rust backend (never the webview, bundle or prompts). Budget and external integrations remain undecided. Keep the sample planner explicitly labeled and runnable.
 - Prefer a small complete user flow. Prove the desktop overlay early on the selected operating system.
 - Keep quests proposed, accepted, deferred, and completed as distinct states.
 - Use ordinary application rules for rewards, duplicate prevention, scheduling checks, and persistence. Model output does not bypass validation.

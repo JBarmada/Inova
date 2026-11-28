@@ -3,19 +3,23 @@ use serde_json::{json, Value};
 use std::time::Duration;
 
 #[tauri::command]
-pub async fn local_companion_reply(input: String, model: String) -> Result<String, String> {
+pub async fn local_companion_reply(app: tauri::AppHandle, input: String, model: String) -> Result<String, String> {
     validate_model(&model)?;
     if input.len() > 24000 { return Err("Conversation context is too large.".into()); }
     let client = reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(2)).timeout(Duration::from_secs(120))
         .build().map_err(|_| "Could not initialize local AI.")?;
+    let schema = json!({"type":"object", "properties":{"reply":{"type":"string"}, "memoryQuote":{"type":"string"},
+            "memoryCategory":{"type":"string", "enum":["people", "events", "you", "misc"]}, "offerQuest":{"type":"boolean"}},
+            "required":["reply", "memoryQuote", "memoryCategory", "offerQuest"]});
+    let system: &str = include_str!("local_chat_prompt.txt");
+    // Claude when a key is set; local Gemma otherwise, or if Claude fails.
+    if let Some(Ok(text)) = crate::claude::complete(&app, system, &input, &schema).await { return Ok(text); }
     let payload = json!({
         "model": model, "stream": false,
-        "format": {"type":"object", "properties":{"reply":{"type":"string"}, "memoryQuote":{"type":"string"},
-            "memoryCategory":{"type":"string", "enum":["people", "events", "you", "misc"]}, "offerQuest":{"type":"boolean"}},
-            "required":["reply", "memoryQuote", "memoryCategory", "offerQuest"]},
+        "format": schema.clone(),
         "messages": [
-            {"role":"system", "content":include_str!("local_chat_prompt.txt")},
+            {"role":"system", "content":system},
             {"role":"user", "content":input}
         ], "options":{"temperature":0.3, "num_predict":120, "num_ctx":4096}
     });
