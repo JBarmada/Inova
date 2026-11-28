@@ -12,6 +12,8 @@ import { randomPersonality } from "../../shared/personality";
 import { CompanionWalkStage } from "./CompanionWalkStage";
 import { useBodyWalkInterruption } from "./walkInterruption";
 import { CoatPicker } from "./CoatPicker";
+import { useDogReactions } from "./useDogReactions";
+import { useDogInteractions } from "./useDogInteractions";
 import type { CoatColor } from "../../shared/schema";
 
 export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRewardShown }: {
@@ -38,6 +40,8 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
   const { pose, ready, error } = useDogPose(state, request, walking);
   const { clip, setClip } = useCompanionClips(state, pose, rewardPending, onRewardShown);
   const { run, busy, message } = useAction();
+  const { petting, reactions } = useDogReactions(setRequest, setClip);
+  const interactions = useDogInteractions({ enabled: state.pet.adopted && ready && !walking, floating, muted: state.settings.muted, reactions });
   function stopWalk() { setWalking(false); setWalkReady(false); setWelcome(false); }
   async function changePose() {
     if (!state.settings.devMode) return;
@@ -58,13 +62,13 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
     setWalking(false);
     if (welcome) setClip({ clip: "12-single-bark", demo: false });
   }
-  const dogState = (welcome || rewarding) && state.pet.adopted ? { ...state, pet: { ...state.pet, mood: "happy" as const } }
+  const dogState = (welcome || rewarding || petting) && state.pet.adopted ? { ...state, pet: { ...state.pet, mood: "happy" as const } }
     : state.pet.adopted ? state : { ...state, pet: { ...state.pet, color: coat } };
   return <section className="pet-panel" aria-label="Your companion">
     {!floating && <h2>{state.pet.adopted ? state.pet.name : "Adopt a dog"}</h2>}
     <CompanionWalkStage state={dogState} pose={pose} clip={clip} walking={walking} walkKey={walkKey}
       walkReady={walkReady} floating={floating} onWalkStart={setWalkReady}
-      onWalkComplete={completeWalk} />
+      onWalkComplete={completeWalk} interactions={interactions} />
     {welcome && !floating && <p className="welcome-message" role="status">Welcome home, {state.pet.name}!</p>}
     {floating && state.pet.adopted && <BoneQuestToy state={state} onExpandedChange={onToyExpanded} />}
     <DogDeveloperControls pose={pose} disabled={busy || !ready} onPose={() => void run(changePose, "")} onPreview={preview} />

@@ -1,3 +1,4 @@
+import { ARF_SECONDS, playBark } from "./barkSound";
 let context: AudioContext | undefined;
 const quietUntil = { click: 0, reward: 0, squeak: 0, bark: 0, book: 0 };
 
@@ -8,16 +9,18 @@ export function playCue(kind: "click" | "reward" | "squeak" | "bark" | "book", m
     void context.resume().catch(() => undefined);
     const time = context.currentTime;
     if (time < quietUntil[kind]) return;
+    if (kind === "bark") {
+      // Synthesized "arf" (pitch jump, grit, mouth resonances, breath); a recording is still planned.
+      playBark(context);
+      quietUntil.bark = time + ARF_SECONDS;
+      return;
+    }
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     oscillator.type = kind === "squeak" ? "triangle" : kind === "book" ? "sawtooth" : "square";
     if (kind === "book") {
       oscillator.frequency.setValueAtTime(420, time);
       oscillator.frequency.exponentialRampToValueAtTime(180, time + 0.12);
-    } else if (kind === "bark") {
-      oscillator.frequency.setValueAtTime(190, time);
-      oscillator.frequency.exponentialRampToValueAtTime(360, time + 0.025);
-      oscillator.frequency.exponentialRampToValueAtTime(105, time + 0.15);
     } else if (kind === "squeak") {
       oscillator.frequency.setValueAtTime(700, time);
       oscillator.frequency.exponentialRampToValueAtTime(1850, time + 0.07);

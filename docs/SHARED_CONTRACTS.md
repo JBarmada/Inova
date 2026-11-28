@@ -137,6 +137,12 @@ The floating controls follow the toy/menu in layout. Opening the toy hides its s
 
 Quest titles and durations (1–120 whole minutes) can be edited until completion or dismissal; editing retains IDs, status, source evidence, and rewards. Memory edits retain the entry ID, date, permission, and quest link. A changed memory invalidates copied quest rationale and removes that memory source ID, matching the revocation/deletion cleanup boundary. Unchanged text preserves references.
 
+## Pet and bark on the dog (November 28, 2026)
+
+- A back-and-forth stroke over the settled, adopted dog (2 direction changes of 6px or more within 700ms; `petGestures.ts`) sends a `pet` pose request: the dog sits if standing, lies down, and shows the happy loaf face (mood is shown happy but not saved; rest timers pause). It holds at least 4.2 s from the first stroke; 900ms without movement or leaving the dog sends `unpet`, which returns to the earlier pose with the reviewed rise clips.
+- A click (press and release moving under 5px) or Enter/Space plays the existing `12-single-bark` clip in any pose; its synced bark sound is now the synthesized "arf" (`barkSound.ts`).
+- In floating mode a press that moves 5px or more starts a native window drag. The stage keeps `data-tauri-drag-region` only while it is not interactive (walking or before adoption).
+
 ## Coat colors (November 28, 2026)
 
 `pet.color` (optional: shiba, cocoa, midnight, cream, silver; missing means shiba) is set by `adopt` (optional `color`) or the `coat` action. `dogColors.ts` recolors at runtime every sprite, breathing frame, clip atlas and walk atlas showing the dog's fur (`allDogSources`), replacing the four fur shades (#9c592c, #d99346, #f0aa53, #ffbd6d) and near variants (within 12 RGB steps, keeping their offset). Costume portraits are separate art and are not recolored. New dog art must keep using the shared fur palette.

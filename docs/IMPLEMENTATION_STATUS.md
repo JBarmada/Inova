@@ -1,3 +1,7 @@
+## Pet and bark — November 28, 2026
+
+Stroke the dog to pet it (it lies down with the happy loaf face, then rises with the reviewed clips); click or press Enter to play the bark clip, now with a synthesized "arf". Works in home and floating mode without Dev mode; floating drag starts once a press moves 5px. Browser playtest confirmed stroke → sit → happy loaf → hold → rise, and click/Enter → Bark. Native drag-versus-click still needs a hand check. 482 tests pass.
+
 ## Coat colors — November 28, 2026
 
 Choose Shiba, Cocoa, Midnight, Cream or Silver at adoption (with previews) and change it in the Wardrobe. Runtime palette swap covers base sprites, breathing frames, all 20 clip atlases and the walk atlas. Browser-checked: a Midnight dog through the welcome walk and bark had no orange pixels left. 470 tests pass.

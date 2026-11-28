@@ -3,15 +3,24 @@ import type { ClipRequest } from './dogClips';
 import type { DogPose } from './posePlayback';
 import { AnimatedWelcomeWalk } from './AnimatedWelcomeWalk';
 import { DogSprite } from './DogSprite';
+import type { HTMLAttributes } from 'react';
 
-export function CompanionWalkStage({ state, pose, clip, walking, walkKey, walkReady, floating, onWalkStart, onWalkComplete }: {
+export function CompanionWalkStage({ state, pose, clip, walking, walkKey, walkReady, floating, onWalkStart, onWalkComplete, interactions }: {
   state: AppState; pose: DogPose; clip: ClipRequest | null; walking: boolean; walkKey: number;
   walkReady: boolean; floating: boolean; onWalkStart: (animated: boolean) => void; onWalkComplete: () => void;
+  /** Stroke to pet, click or Enter to bark; in floating mode a press that moves drags the window. */
+  interactions?: HTMLAttributes<HTMLDivElement>;
 }) {
   const entrance = walking && walkReady && !state.settings.reduceMotion;
+  const interactive = state.pet.adopted && !walking && interactions;
+  const hint = `${state.pet.name}: stroke to pet, click to bark`;
   return <div className={`dog-stage${entrance ? ' welcome-entrance' : ''}`}
-    data-tauri-drag-region={floating || undefined} tabIndex={floating ? 0 : undefined}
-    aria-label={floating ? 'Your dog. Focus to reveal companion controls.' : undefined}>
+    {...(interactive ? { ...interactions, role: 'button', title: hint } : {})}
+    // While walking or before adoption the stage keeps the native drag region; otherwise a press that moves drags.
+    data-tauri-drag-region={(floating && !interactive) || undefined}
+    tabIndex={floating || interactive ? 0 : undefined}
+    aria-label={interactive ? `${hint}. Press Enter to bark.${floating ? ' Focus reveals companion controls.' : ''}`
+      : floating ? 'Your dog. Focus to reveal companion controls.' : undefined}>
     {walking ? <div className="walk-entrance-layer"><AnimatedWelcomeWalk key={walkKey} state={state} pose={pose} onStart={onWalkStart} onComplete={onWalkComplete} /></div>
       : <DogSprite state={state} pose={pose} clip={clip} />}
   </div>;

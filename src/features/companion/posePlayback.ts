@@ -35,13 +35,15 @@ class PosePlayback {
   private disposed = false;
   private waking = false;
   private restPaused = false;
+  /** Where to return after petting; set while the dog is being petted. */
+  private petReturn: StablePose | null = null;
 
   constructor(private show: (pose: DogPose) => void, private reduced: boolean, private mood: DogMood) {
     this.finish();
   }
 
   private scheduleRest() {
-    if (this.restPaused) return;
+    if (this.restPaused || this.petReturn) return;
     if (this.pose === "standing" && this.mood === "idle") {
       this.timer = setTimeout(this.sit, IDLE_SIT_DELAY);
     } else if (this.pose === "sitting" && this.mood === "tired") {
@@ -134,6 +136,28 @@ class PosePlayback {
       this.since = Date.now();
       this.scheduleRest();
     }
+  };
+
+  /** Petting: lie down (via sitting) and hold still; the happy face comes from the caller's mood. */
+  pet = () => {
+    if (this.disposed || this.petReturn) return;
+    const from = isStablePose(this.pose) ? this.pose : this.destination;
+    this.petReturn = from === "sleeping" ? "loaf" : from;
+    this.waking = false;
+    if (from === "standing") this.travel("loaf", [...fitted, ["sitting", 130], ...lower]);
+    else if (from === "sitting") this.travel("loaf", lower);
+    else if (from === "sleeping") this.travel("loaf", wake);
+    else clearTimeout(this.timer);
+  };
+
+  /** Petting ended: return to the earlier pose with the reviewed rise clips, then resume rest timers. */
+  unpet = () => {
+    const back = this.petReturn;
+    if (this.disposed || !back) return;
+    this.petReturn = null;
+    if (back === "standing") this.stand();
+    else if (back === "sitting") this.sit();
+    else if (this.pose === this.destination) { this.since = Date.now(); this.scheduleRest(); }
   };
 
   dispose = () => { this.disposed = true; clearTimeout(this.timer); };

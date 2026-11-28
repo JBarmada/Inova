@@ -61,3 +61,17 @@ it.each([
   expect(html).toContain('data-bee-walk="true"');
   expect(html).not.toContain('welcome-walk.gif');
 });
+
+it("lets anyone stroke or click the settled dog, and keeps the drag region only while it walks", () => {
+  const interactions = { onPointerDown: vi.fn() };
+  const state = { ...initialState(), pet: { ...initialState().pet, adopted: true } };
+  const settled = renderToStaticMarkup(<CompanionWalkStage state={state} pose="standing" clip={null} walking={false} walkKey={0}
+    walkReady={false} floating onWalkStart={vi.fn()} onWalkComplete={vi.fn()} interactions={interactions} />);
+  expect(settled).toContain('role="button"');
+  expect(settled).toContain("stroke to pet, click to bark");
+  expect(settled).not.toContain("data-tauri-drag-region");
+  const walking = renderToStaticMarkup(<CompanionWalkStage state={state} pose="standing" clip={null} walking walkKey={0}
+    walkReady floating onWalkStart={vi.fn()} onWalkComplete={vi.fn()} interactions={interactions} />);
+  expect(walking).not.toContain('role="button"');
+  expect(walking).toContain('data-tauri-drag-region="true"');
+});
