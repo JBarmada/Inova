@@ -40,7 +40,8 @@ export function dispatchWithReceipt(action: Action): Promise<MutationReceipt> {
     state = next;
     if (rewarded) triggerRewardReaction();
     listeners.forEach((listener) => listener());
-    playCue(rewarded || adopted ? "reward" : "click", state.settings.muted);
+    // Background happiness updates are silent; the bone meter shows the change.
+    if (action.type !== "happiness-tick") playCue(rewarded || adopted ? "reward" : "click", state.settings.muted);
     return { completed: rewarded, unlocked };
   });
   queue = work.then(() => undefined);

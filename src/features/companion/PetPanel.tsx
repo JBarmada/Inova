@@ -14,6 +14,8 @@ import { useBodyWalkInterruption } from "./walkInterruption";
 import { CoatPicker } from "./CoatPicker";
 import { useDogReactions } from "./useDogReactions";
 import { useDogInteractions } from "./useDogInteractions";
+import { HappyBone } from "./HappyBone";
+import { dueSoon, useNow } from "../quests/dueSoon";
 import type { CoatColor } from "../../shared/schema";
 
 export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRewardShown }: {
@@ -41,6 +43,8 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
   const { clip, setClip } = useCompanionClips(state, pose, rewardPending, onRewardShown);
   const { run, busy, message } = useAction();
   const { petting, reactions } = useDogReactions(setRequest, setClip);
+  const now = useNow();
+  const urgent = state.pet.adopted && dueSoon(state, now).some((item) => item.urgent);
   const interactions = useDogInteractions({ enabled: state.pet.adopted && ready && !walking, floating, muted: state.settings.muted, reactions });
   function stopWalk() { setWalking(false); setWalkReady(false); setWelcome(false); }
   async function changePose() {
@@ -68,8 +72,9 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
     {!floating && <h2>{state.pet.adopted ? state.pet.name : "Adopt a dog"}</h2>}
     <CompanionWalkStage state={dogState} pose={pose} clip={clip} walking={walking} walkKey={walkKey}
       walkReady={walkReady} floating={floating} onWalkStart={setWalkReady}
-      onWalkComplete={completeWalk} interactions={interactions} />
+      onWalkComplete={completeWalk} interactions={interactions} alert={urgent} />
     {welcome && !floating && <p className="welcome-message" role="status">Welcome home, {state.pet.name}!</p>}
+    {state.pet.adopted && !walking && <HappyBone score={state.happiness.score} name={state.pet.name} floating={floating} />}
     {floating && state.pet.adopted && <BoneQuestToy state={state} onExpandedChange={onToyExpanded} />}
     <DogDeveloperControls pose={pose} disabled={busy || !ready} onPose={() => void run(changePose, "")} onPreview={preview} />
     {!state.pet.adopted ? <form onSubmit={(event) => {

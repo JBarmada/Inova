@@ -2,6 +2,7 @@ import type { Action } from "../shared/actions";
 import type { AppState } from "../shared/schema";
 import { qualifyingCostumes } from "../shared/costumeUnlocks";
 import { classifyQuest, type QuestCategory } from "../shared/questClassification";
+import { boostFor, dueAtFor, timeliness, withScore } from "./happiness";
 
 function completedCategories(state: AppState, rewarded: Set<string>, questId: string) {
   const counts = new Map<QuestCategory, number>();
@@ -25,11 +26,13 @@ export function completeQuest(state: AppState, id: string, completedAt?: string)
   ownedItems.add("notebook");
   if (rewarded.size >= 3) ownedItems.add("bandana");
   for (const item of qualifyingCostumes(rewarded.size, completedCategories(state, rewarded, id))) ownedItems.add(item);
-  return {
+  const done: AppState = {
     ...state, rewardedQuestIds, ownedItems: [...ownedItems],
     chat: { ...state.chat, pendingReflections: [...state.chat.pendingReflections, id] },
     quests: state.quests.map((entry) => entry.id === id ? { ...entry, status: "completed", ...(completedAt ? { completedAt } : {}) } : entry),
   };
+  // Happiness rises once, with the reward: more when finished before the deadline, less when late.
+  return withScore(done, state.happiness.score + boostFor(timeliness(dueAtFor(state, quest), completedAt)));
 }
 
 export function changeQuestStatus(state: AppState, action: Extract<Action, { type: "quest-status" }>): AppState {

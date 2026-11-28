@@ -36,6 +36,7 @@ export type Action =
   | { type: "edit-quest"; id: string; title: string; minutes?: number }
   | { type: "quest-status"; id: string; status: "accepted" | "deferred" | "dismissed" }
   | { type: "complete-quest"; id: string; completedAt?: string }
+  | { type: "happiness-tick"; at: string }
   | { type: "plan-quest"; id: string; request: PlanRequest }
   | { type: "clear-quest-plan"; id: string }
   | { type: "equip"; item: ItemId | null }

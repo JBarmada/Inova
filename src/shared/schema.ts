@@ -35,6 +35,9 @@ export const questSchema = z.object({
   if (quest.plan && Date.parse(quest.plan.end) - Date.parse(quest.plan.start) !== quest.minutes * 60_000)
     context.addIssue({ code: "custom", path: ["plan"], message: "Plan duration does not match quest." });
 });
+export const happinessSchema = z.object({
+  score: z.number().int().min(0).max(100), driftedAt: z.iso.datetime(), droopedQuestIds: z.array(id),
+});
 export const memoryCategorySchema = z.enum(["people", "events", "you", "misc"]);
 export const memorySchema = z.object({
   id, text, title: z.string().trim().min(1).max(240).optional(), createdAt: z.iso.datetime(), aiAllowed: z.boolean(),
@@ -49,6 +52,8 @@ const commonSchema = z.object({
   quests: z.array(questSchema),
   memories: z.array(memorySchema),
   rewardedQuestIds: z.array(id),
+  // Optional with a neutral default, so saves from before the meter load without a version bump.
+  happiness: happinessSchema.default(() => ({ score: 60, driftedAt: new Date().toISOString(), droopedQuestIds: [] })),
   chat: z.object({ phase: z.enum(["goal", "context", "ready"]), goal: z.string().max(MAX_CHAT_GOAL_LENGTH),
     messages: z.array(z.object({ role: z.enum(["user", "dog"]), text: z.string().min(1).max(4000), sourceIds: z.array(id).max(3).optional(),
       contextExcluded: z.boolean().optional(), contextUserIndices: z.array(z.number().int().min(0).max(199)).max(200).optional(), contextUnknown: z.boolean().optional(),
@@ -89,3 +94,4 @@ export type Memory = z.infer<typeof memorySchema>;
 export type Commitment = z.infer<typeof commitmentSchema>;
 export type ItemId = AppState["ownedItems"][number];
 export type CoatColor = z.infer<typeof coatSchema>;
+export type Happiness = z.infer<typeof happinessSchema>;

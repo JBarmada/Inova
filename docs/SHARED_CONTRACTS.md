@@ -137,6 +137,14 @@ The floating controls follow the toy/menu in layout. Opening the toy hides its s
 
 Quest titles and durations (1–120 whole minutes) can be edited until completion or dismissal; editing retains IDs, status, source evidence, and rewards. Memory edits retain the entry ID, date, permission, and quest link. A changed memory invalidates copied quest rationale and removes that memory source ID, matching the revocation/deletion cleanup boundary. Unchanged text preserves references.
 
+## Happiness meter and due-soon alerts (November 28, 2026)
+
+- `happiness = { score 0–100, driftedAt, droopedQuestIds }` is optional with a default of 60, so existing saves load without a version bump (schemaVersion stays 2). Older builds drop the field when they save.
+- Due time is the existing `commitment.deadline.at`; completion time is the existing `quest.completedAt`. On-time completion +15, late +6, no deadline or no completion time +10, once per quest with the reward. Each open (proposed, accepted or deferred) quest past its deadline droops −5 once. Daily drift of 3 toward 60, clamped 5–100 (`src/state/happiness.ts`).
+- The score does **not** change the saved mood, because the reward reaction is visual only (`rewardReceipt.test.ts`). Linking score and mood is an open team decision; `moodFor` is ready if agreed.
+- `happiness-tick` runs silently from `useHappinessTicker` (load, every 5 minutes, focus) only when something would change.
+- Alerts for open quests late or due within 24 h: count badge on the Quests icon (red if any late), a home strip with up to three, and a "!" bubble by the dog for late or within 2 h. All have readable text or labels.
+
 ## Pet and bark on the dog (November 28, 2026)
 
 - A back-and-forth stroke over the settled, adopted dog (2 direction changes of 6px or more within 700ms; `petGestures.ts`) sends a `pet` pose request: the dog sits if standing, lies down, and shows the happy loaf face (mood is shown happy but not saved; rest timers pause). It holds at least 4.2 s from the first stroke; 900ms without movement or leaving the dog sends `unpet`, which returns to the earlier pose with the reviewed rise clips.

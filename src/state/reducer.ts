@@ -2,6 +2,7 @@ import type { Action } from "../shared/actions";
 import { comparableMemoryText } from "./memoryText";
 import { stateSchema, type AppState } from "../shared/schema";
 import { changeQuestStatus, completeQuest } from "./quests";
+import { tickHappiness } from "./happiness";
 import { changeEquipment } from "./equipment";
 import { planQuest, clearQuestPlan } from "./scheduling";
 import { changeChat } from "./chat";
@@ -72,6 +73,7 @@ function apply(state: AppState, action: Action): AppState {
     }
     case "quest-status": return changeQuestStatus(state, action);
     case "complete-quest": return completeQuest(state, action.id, action.completedAt);
+    case "happiness-tick": return tickHappiness(state, action.at);
     case "plan-quest": return planQuest(state, action.id, action.request);
     case "clear-quest-plan": return clearQuestPlan(state, action.id);
     case "equip": case "unequip": case "equip-outfit": case "wardrobe-scenario": case "dev-unlock-item": return changeEquipment(state, action);

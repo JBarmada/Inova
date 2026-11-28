@@ -12,6 +12,9 @@ import { PixelStatus } from "./features/companion/PixelStatus";
 import { useFloatingLayout } from "./features/companion/useFloatingLayout";
 import { PixelIcon } from "./features/companion/PixelIcon";
 import { CompanionChat } from "./features/quests/CompanionChat";
+import { useHappinessTicker } from "./state/useHappinessTicker";
+import { dueSoon, useNow } from "./features/quests/dueSoon";
+import { DueSoonStrip } from "./features/quests/DueSoonStrip";
 
 const tabs = ["companion", "quests", "wardrobe", "memories"] as const;
 type Tab = typeof tabs[number];
@@ -30,6 +33,9 @@ export function App() {
     rewardCount.current = state.rewardedQuestIds.length;
   }, [state.rewardedQuestIds.length]);
   const appElement = useFloatingLayout(floating);
+  useHappinessTicker(state);
+  const now = useNow();
+  const due = state.pet.adopted ? dueSoon(state, now) : [];
   const { run, message, busy } = useAction();
   async function toggleFloating() {
     await setPetMode(!floating);
@@ -49,10 +55,13 @@ export function App() {
     {floating ? <CompanionControls onHome={openHome} disabled={busy} floating />
       : <header className="masthead"><h1>Inova</h1>
         <nav className="home-navigation" aria-label="Main navigation">{tabs.map((entry) => <button key={entry} className="nav-icon-button"
-          aria-label={tabLabels[entry]} title={tabLabels[entry]} aria-current={tab === entry ? "page" : undefined}
-          onClick={() => selectTab(entry)}><PixelIcon kind={entry} /></button>)}</nav>
+          aria-label={entry === "quests" && due.length ? `${tabLabels[entry]}, ${due.length} due soon` : tabLabels[entry]}
+          title={tabLabels[entry]} aria-current={tab === entry ? "page" : undefined}
+          onClick={() => selectTab(entry)}><PixelIcon kind={entry} />
+          {entry === "quests" && due.length > 0 && <span className={`nav-badge${due.some((item) => item.msLeft < 0) ? " is-late" : ""}`} aria-hidden="true">{due.length}</span>}</button>)}</nav>
         <CompanionControls onHome={openHome} onFloat={() => void run(toggleFloating, "")} disabled={busy} floating={false} />
       </header>}
+    {!floating && tab === "companion" && <DueSoonStrip items={due} onOpen={() => selectTab("quests")} />}
     {(floating || tab === "companion") && <PetPanel floating={floating} onToyExpanded={setToyExpanded}
       rewardPending={rewardPending} onRewardShown={rewardShown} />}
     {!floating && tab === "companion" && state.pet.adopted && <CompanionChat state={state} />}

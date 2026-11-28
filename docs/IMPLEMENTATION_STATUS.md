@@ -1,3 +1,7 @@
+## Happiness meter and due-soon alerts — November 28, 2026
+
+Bone meter under the dog (hover in floating mode) rises more for quests finished before their deadline and droops once for each open quest past it; the Quests icon badge, a home "Due soon" strip and a "!" bubble by the dog flag late or soon-due quests. Uses main's existing deadline and completion fields; no save-format version change; saved mood is not changed. Browser-checked with fictional quests. 492 tests pass.
+
 ## Pet and bark — November 28, 2026
 
 Stroke the dog to pet it (it lies down with the happy loaf face, then rises with the reviewed clips); click or press Enter to play the bark clip, now with a synthesized "arf". Works in home and floating mode without Dev mode; floating drag starts once a press moves 5px. Browser playtest confirmed stroke → sit → happy loaf → hold → rise, and click/Enter → Bark. Native drag-versus-click still needs a hand check. 482 tests pass.
