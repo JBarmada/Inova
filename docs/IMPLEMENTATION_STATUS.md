@@ -1,3 +1,7 @@
+## Quests come from the conversation — November 28, 2026
+
+The Quests page now points to the chat (Home or floating toy) as the way quests are made. The manual commitment form and "Make local AI quest" list show only when no AI can answer (no Claude key and the selected local model isn't running), keeping AGENTS.md's manual fallback, or in Dev mode. Ollama and `gemma3:4b` were installed and answered on the development Mac.
+
 ## Happiness meter and due-soon alerts — November 28, 2026
 
 Bone meter under the dog (hover in floating mode) rises more for quests finished before their deadline and droops once for each open quest past it; the Quests icon badge, a home "Due soon" strip and a "!" bubble by the dog flag late or soon-due quests. Uses main's existing deadline and completion fields; no save-format version change; saved mood is not changed. Browser-checked with fictional quests. 492 tests pass.
