@@ -137,6 +137,10 @@ The floating controls follow the toy/menu in layout. Opening the toy hides its s
 
 Quest titles and durations (1–120 whole minutes) can be edited until completion or dismissal; editing retains IDs, status, source evidence, and rewards. Memory edits retain the entry ID, date, permission, and quest link. A changed memory invalidates copied quest rationale and removes that memory source ID, matching the revocation/deletion cleanup boundary. Unchanged text preserves references.
 
+## Coat colors (November 28, 2026)
+
+`pet.color` (optional: shiba, cocoa, midnight, cream, silver; missing means shiba) is set by `adopt` (optional `color`) or the `coat` action. `dogColors.ts` recolors at runtime every sprite, breathing frame, clip atlas and walk atlas showing the dog's fur (`allDogSources`), replacing the four fur shades (#9c592c, #d99346, #f0aa53, #ffbd6d) and near variants (within 12 RGB steps, keeping their offset). Costume portraits are separate art and are not recolored. New dog art must keep using the shared fur palette.
+
 ## Claude first, local Gemma fallback (November 28, 2026)
 
 - `local_quest`, `local_quest_plan` and `local_companion_reply` keep their system prompts and JSON schemas. When an Anthropic key is available (`ANTHROPIC_API_KEY`, or saved through Settings by `save_ai_key` into the app data folder with owner-only permissions), each first sends the same prompt and schema to Claude (`claude-opus-5-5`, effort low, JSON-schema output with `additionalProperties: false`, numeric/length bounds left to the existing validators, server-side refusal fallback). Claude's JSON text is returned in the same shape as Ollama's, so frontend parsing and validation are unchanged.

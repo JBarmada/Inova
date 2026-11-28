@@ -3,7 +3,8 @@ import type { Equipment, WearableSlot } from "./equipment";
 import type { WardrobeScenarioId } from "./wardrobeScenarios";
 
 export type Action =
-  | { type: "adopt"; name: string; personality?: AppState["pet"]["personality"] }
+  | { type: "adopt"; name: string; personality?: AppState["pet"]["personality"]; color?: AppState["pet"]["color"] }
+  | { type: "coat"; color: NonNullable<AppState["pet"]["color"]> }
   | { type: "mood"; mood: AppState["pet"]["mood"] }
   | { type: "mute"; muted: boolean }
   | { type: "dev-mode"; enabled: boolean }

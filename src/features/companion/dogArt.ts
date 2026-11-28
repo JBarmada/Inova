@@ -1,6 +1,8 @@
 import type { AppState } from "../../shared/schema";
 import type { DogPose } from "./posePlayback";
 import { isFittedFrame, isLoafFrame } from "./poseFrames";
+import { clipIds, clipSource } from "./dogClips";
+import { WALK_ATLAS } from "./welcomeWalk";
 
 export const dogArt = {
   standing: "/dog/neutral.png", tucking: "/dog/tuck.png", sitting: "/dog/sitting.png",
@@ -15,6 +17,10 @@ export const dogArt = {
   sleeping: "/dog/sleeping.png", "sleep-drowsy": "/dog/sleep-drowsy.png", "sleep-doze": "/dog/sleep-doze.png",
   "wake-ear": "/dog/wake-ear.png", "wake-eyes": "/dog/wake-eyes.png", "standing-blink": "/dog/standing-blink.png",
 };
+
+/** Every sprite and atlas showing the dog's own fur (for coat recoloring). Costume portraits are separate art. */
+export const allDogSources = () => [...Object.values(dogArt), ...Object.values(breathingArt).flat(),
+  ...clipIds.map(clipSource), WALK_ATLAS];
 
 const breaths = (name: string) => Array.from({ length: 4 }, (_, phase) => `/dog/breathing/${name}-${phase}.png`);
 export const breathingArt: Record<keyof typeof dogArt, string[]> = {

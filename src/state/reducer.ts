@@ -10,6 +10,13 @@ import { validRecentChat } from "../services/recentChat";
 import { followUpIds, withFollowUps } from "./followUps";
 import { recordAcceptedPlan } from "./planHistory";
 
+/** Adoption and the dog's coat color. */
+function changePet(state: AppState, action: Extract<Action, { type: "adopt" | "coat" }>): AppState {
+  if (action.type === "coat") return { ...state, pet: { ...state.pet, color: action.color } };
+  return { ...state, pet: { ...state.pet, name: action.name.trim(), adopted: true,
+    ...(action.personality ? { personality: action.personality } : {}), ...(action.color ? { color: action.color } : {}) } };
+}
+
 function apply(state: AppState, action: Action): AppState {
   switch (action.type) {
     case "chat-goal": case "chat-share": case "chat-context-exclusion": case "chat-plan-message": case "dismiss-quest-suggestion": case "chat-context": case "chat-skip": case "chat-reset": case "chat-clear": case "chat-follow-up": return changeChat(state, action);
@@ -18,8 +25,7 @@ function apply(state: AppState, action: Action): AppState {
     case "dismiss-memory-suggestion": return dismissMemorySuggestion(state, action.replyIndex, action.sourceIndex, action.quote);
     case "chat-reply": return saveChatReply(state, action);
     case "skip-chat-reflection": return clearReflectionPrompt(state, action.questId);
-    case "adopt":
-      return { ...state, pet: { ...state.pet, name: action.name.trim(), adopted: true, ...(action.personality ? { personality: action.personality } : {}) } };
+    case "adopt": case "coat": return changePet(state, action);
     case "mood": return { ...state, pet: { ...state.pet, mood: action.mood } };
     case "mute": return { ...state, settings: { ...state.settings, muted: action.muted } };
     case "dev-mode": return { ...state, settings: { ...state.settings, devMode: action.enabled } };

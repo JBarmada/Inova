@@ -1,3 +1,7 @@
+## Coat colors — November 28, 2026
+
+Choose Shiba, Cocoa, Midnight, Cream or Silver at adoption (with previews) and change it in the Wardrobe. Runtime palette swap covers base sprites, breathing frames, all 20 clip atlases and the walk atlas. Browser-checked: a Midnight dog through the welcome walk and bark had no orange pixels left. 470 tests pass.
+
 ## Claude with local Gemma fallback — November 28, 2026
 
 Branch `feature/companion-extras` (from GitHub main `fbcc5a5`). Chat and quest planning ask Claude first when an Anthropic key is saved in Settings (home), and fall back to local Gemma 3 4B through Ollama otherwise or on any Claude failure. Settings shows "Claude, then Gemma" or "Local Gemma" and Claude's last problem. Rust tests cover schema conversion and reply handling; 467 app tests pass. Ollama 0.40.19 was installed on the development Mac with `gemma3:4b`. **Not yet run against the live Claude API** (no key on this Mac).

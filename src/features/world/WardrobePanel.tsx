@@ -14,6 +14,7 @@ import { playCue } from "../../services/audio";
 import { shuffledOutfit } from "./shuffleOutfit";
 import { previewOutfit, type PreviewOutfit } from "./previewOutfit";
 import "../../styles-wardrobe.css";
+import { CoatPicker } from "../companion/CoatPicker";
 
 export function WardrobePanel() {
   const state = useInova();
@@ -29,6 +30,8 @@ export function WardrobePanel() {
     <div className="wardrobe-preview"><DogSprite state={{ ...state, equipment: previewEquipment, pet: { ...state.pet, mood: "idle" } }} pose={pose}
       clip={pose === "sitting" ? fitting : null} />
       <WardrobePoses pose={pose} onPose={(value) => { setPose(value); setFitting(null); playCue("click", state.settings.muted); }} /></div>
+    {state.pet.adopted && <CoatPicker value={state.pet.color ?? "shiba"} disabled={busy} name="wardrobe-coat"
+      onPick={(color) => void run(() => dispatch({ type: "coat", color }), `Coat changed to ${color}.`)} />}
     {previewNames.length > 0 && <div className="wardrobe-preview-notice" role="status">
       Trying on {previewNames.join(", ")} <button type="button" onClick={() => setPreview({})}>End preview</button>
     </div>}

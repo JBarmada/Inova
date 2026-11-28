@@ -5,6 +5,7 @@ import { MAX_CHAT_GOAL_LENGTH } from "./limits";
 const id = z.string().min(1).max(100);
 const text = z.string().trim().min(1).max(4000);
 export const localModelSchema = z.enum(["gemma3:12b", "gemma3:4b"]);
+export const coatSchema = z.enum(["shiba", "cocoa", "midnight", "cream", "silver"]);
 export const moodSchema = z.enum(["idle", "happy", "tired"]);
 export const personalitySchema = z.enum(["cute", "mean", "sad", "happy"]);
 export const questStatusSchema = z.enum(["proposed", "accepted", "deferred", "dismissed", "completed"]);
@@ -42,7 +43,7 @@ export const memorySchema = z.object({
   questId: id.optional(),
 });
 const commonSchema = z.object({
-  pet: z.object({ name: z.string().max(40), adopted: z.boolean(), mood: moodSchema, personality: personalitySchema.optional() }),
+  pet: z.object({ name: z.string().max(40), adopted: z.boolean(), mood: moodSchema, personality: personalitySchema.optional(), color: coatSchema.optional() }),
   settings: z.object({ muted: z.boolean(), devMode: z.boolean().default(false), showStatus: z.boolean().default(false), localModel: localModelSchema.default("gemma3:4b"), questMinuteLimit: z.number().int().min(0).max(120).default(0), reduceMotion: z.boolean().default(false) }),
   commitments: z.array(commitmentSchema),
   quests: z.array(questSchema),
@@ -87,3 +88,4 @@ export type PlanRequest = z.infer<typeof planRequestSchema>;
 export type Memory = z.infer<typeof memorySchema>;
 export type Commitment = z.infer<typeof commitmentSchema>;
 export type ItemId = AppState["ownedItems"][number];
+export type CoatColor = z.infer<typeof coatSchema>;

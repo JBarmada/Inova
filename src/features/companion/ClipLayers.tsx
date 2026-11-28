@@ -1,12 +1,14 @@
 import { clipSource, clipTiming, type ClipFrame } from "./dogClips";
+import { coatSrc } from "./dogColors";
+import type { CoatColor } from "../../shared/schema";
 
-export function ClipLayers({ frame, phase, effects = false }: { frame: ClipFrame; phase: number; effects?: boolean }) {
+export function ClipLayers({ frame, phase, effects = false, coat }: { frame: ClipFrame; phase: number; effects?: boolean; coat?: CoatColor }) {
   const timing = clipTiming[frame.clip];
   const columns = timing.durations.length;
   const rows = 4 + timing.effects.length;
   const sprite = (column: number, row: number, key: string) => <span key={key} className="dog-clip-layer"
     aria-hidden="true" style={{
-      backgroundImage: `url(${clipSource(frame.clip)})`,
+      backgroundImage: `url(${coatSrc(clipSource(frame.clip), coat)})`,
       backgroundSize: `${columns * 100}% ${rows * 100}%`,
       backgroundPosition: `${(column / Math.max(1, columns - 1)) * 100}% ${(row / (rows - 1)) * 100}%`,
     }} />;

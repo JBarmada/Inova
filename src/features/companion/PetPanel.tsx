@@ -11,6 +11,8 @@ import { useCompanionClips } from "./useCompanionClips";
 import { randomPersonality } from "../../shared/personality";
 import { CompanionWalkStage } from "./CompanionWalkStage";
 import { useBodyWalkInterruption } from "./walkInterruption";
+import { CoatPicker } from "./CoatPicker";
+import type { CoatColor } from "../../shared/schema";
 
 export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRewardShown }: {
   floating: boolean; onToyExpanded?: (open: boolean) => void; rewardPending?: boolean; onRewardShown?: () => void;
@@ -18,6 +20,7 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
   const state = useInova();
   const rewarding = useRewardReaction();
   const [name, setName] = useState("Inu");
+  const [coat, setCoat] = useState<CoatColor>("shiba");
   const [welcome, setWelcome] = useState(false);
   const [walking, setWalking] = useState(false);
   const [walkReady, setWalkReady] = useState(false);
@@ -55,7 +58,8 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
     setWalking(false);
     if (welcome) setClip({ clip: "12-single-bark", demo: false });
   }
-  const dogState = (welcome || rewarding) && state.pet.adopted ? { ...state, pet: { ...state.pet, mood: "happy" as const } } : state;
+  const dogState = (welcome || rewarding) && state.pet.adopted ? { ...state, pet: { ...state.pet, mood: "happy" as const } }
+    : state.pet.adopted ? state : { ...state, pet: { ...state.pet, color: coat } };
   return <section className="pet-panel" aria-label="Your companion">
     {!floating && <h2>{state.pet.adopted ? state.pet.name : "Adopt a dog"}</h2>}
     <CompanionWalkStage state={dogState} pose={pose} clip={clip} walking={walking} walkKey={walkKey}
@@ -66,8 +70,9 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
     <DogDeveloperControls pose={pose} disabled={busy || !ready} onPose={() => void run(changePose, "")} onPreview={preview} />
     {!state.pet.adopted ? <form onSubmit={(event) => {
       event.preventDefault();
-      void run(async () => { await dispatch({ type: "adopt", name, personality: randomPersonality() }); setWalkReady(false); setWalking(true); setWelcome(true); }, "");
+      void run(async () => { await dispatch({ type: "adopt", name, personality: randomPersonality(), color: coat }); setWalkReady(false); setWalking(true); setWelcome(true); }, "");
     }}><label>Your dog's name<input value={name} maxLength={40} required onChange={(event) => setName(event.target.value)} /></label>
+      <CoatPicker value={coat} onPick={setCoat} name="adopt-coat" />
       <button className="primary" disabled={busy}>Adopt this dog</button></form>
       : null}
     {!floating && state.settings.devMode && state.pet.adopted && state.pet.personality && <p>Personality: {state.pet.personality === "mean" ? "playfully grumpy" : state.pet.personality}</p>}
