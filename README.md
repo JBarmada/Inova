@@ -4,6 +4,13 @@ An evolving pixel dog desktop companion that grows with you through real-life qu
 
 Inova is a SCOPE club final project for the theme **Evolve**. You build habits and try new experiences, your dog gains expressions and unlocks, and its support adapts to what helps you.
 
+## Special contributors
+
+- **Selenaur** — Costume Idea Contributor & Director of Questionable Fashion Decisions.
+- **Mingfei** — Costume Idea Contributor & Chief Wardrobe Chaos Officer.
+
+See the [Department of Questionable Fashion Decisions](CONTRIBUTORS.md) for their honorary credits. Inu did not approve the dress code.
+
 ## Current status
 
 The November 26 integrated test build is in the `inova-complete` worktree, on `codex/inova-complete`. It includes the latest local build-out, the combined wardrobe try-on work and the teammate native-float branch. The original checkout and unapproved artwork remain preserved. Local main is the integration target; remote main is unchanged until review. See the [build-out checklist](docs/BUILD_OUT_CHECKLIST.md) and [consolidation inventory](docs/MAIN_CONSOLIDATION.md) before integrating or reusing other work.

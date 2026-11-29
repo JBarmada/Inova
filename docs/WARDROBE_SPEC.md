@@ -1,5 +1,7 @@
 # Wearables and future world items
 
+Costume ideas special thanks: **Selenaur** and **Mingfei**, honorary members of the [Department of Questionable Fashion Decisions](../CONTRIBUTORS.md).
+
 User decision, November 23, 2026. This branch makes wearable combinations functional and testable with placeholder graphics; it does not claim final item artwork.
 
 ## Wear at the same time
