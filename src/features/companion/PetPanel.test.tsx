@@ -22,6 +22,7 @@ it.each([false, true])("gates every adopted dog control behind Dev mode (floatin
   expect(normal).not.toContain("Developer animation controls");
   expect(normal).not.toContain("Welcome walk (trial)");
   expect(normal).not.toContain("Art preview");
+  expect(normal).not.toContain("Trigger poop animation");
   fixture.state.settings.devMode = true;
   const developer = renderToStaticMarkup(<PetPanel floating={floating} />);
   expect(developer).toContain("Ask your dog to stand");
@@ -29,10 +30,11 @@ it.each([false, true])("gates every adopted dog control behind Dev mode (floatin
   expect(developer).not.toContain("Art preview");
   expect(developer).not.toContain("Pixel Engine");
   expect(developer).toContain("Developer animation controls");
+  expect(developer).toContain("Trigger poop animation");
   expect(developer).toContain("Welcome walk (trial)");
   expect(developer.match(/<option/g)).toHaveLength(20);
   expect(developer).not.toContain("Post-nap stretch");
-  expect(developer.match(/<button/g)).toHaveLength(5);
+  expect(developer.match(/<button/g)).toHaveLength(6);
   fixture.state.settings.devMode = false;
   expect(renderToStaticMarkup(<PetPanel floating={floating} />)).not.toContain("<button");
   if (floating) expect(developer.indexOf('data-toy="true"')).toBeLessThan(developer.indexOf("pose-controls"));
@@ -43,4 +45,5 @@ it("leaves adoption available without Dev mode", () => {
   fixture.state.settings.devMode = true;
   expect(renderToStaticMarkup(<PetPanel floating={false} />)).toContain("Adopt this dog");
   expect(renderToStaticMarkup(<PetPanel floating={false} />)).not.toContain("Developer animation controls");
+  expect(renderToStaticMarkup(<PetPanel floating={false} />)).not.toContain("Trigger poop animation");
 });

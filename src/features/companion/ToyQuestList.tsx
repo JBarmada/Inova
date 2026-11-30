@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import type { Quest } from "../../shared/schema";
+import type { Commitment, Quest } from "../../shared/schema";
 import { dispatch, dispatchWithReceipt } from "../../state/store";
 import { useAction } from "../../shared/useAction";
 import { playCue } from "../../services/audio";
 import { RewardReveal, type CompletionReveal } from "../quests/RewardReveal";
 import { ToyQuestRow } from "./ToyQuestRow";
 
-export function ToyQuestList({ quests, muted, mounted }: { quests: Quest[]; muted: boolean; mounted: boolean }) {
+export function ToyQuestList({ quests, muted, mounted, commitments = [] }: {
+  quests: Quest[]; muted: boolean; mounted: boolean; commitments?: readonly Commitment[];
+}) {
   const [reveal, setReveal] = useState<CompletionReveal | null>(null);
   const [showCompleted, setShowCompleted] = useState(false);
   useEffect(() => { if (!mounted) setShowCompleted(false); }, [mounted]);
@@ -29,7 +31,7 @@ export function ToyQuestList({ quests, muted, mounted }: { quests: Quest[]; mute
     {reveal && <RewardReveal result={reveal} />}
     {message && <p className="toy-row-feedback" role="status">{message}</p>}
     {active.length > 0 && <ul className="toy-quest-items" aria-label="Active quests">
-      {active.map((quest) => <ToyQuestRow key={quest.id} quest={quest} busy={busy} onAction={act} />)}
+      {active.map((quest) => <ToyQuestRow key={quest.id} quest={quest} commitments={commitments} busy={busy} onAction={act} />)}
     </ul>}
     {completed.length > 0 && <>
       <button ref={completedToggle} className="toy-completed-toggle" aria-expanded={showCompleted} aria-controls="toy-completed-quests"
@@ -37,7 +39,7 @@ export function ToyQuestList({ quests, muted, mounted }: { quests: Quest[]; mute
         <span aria-hidden="true">{showCompleted ? "▾" : "▸"}</span> Completed ({completed.length})
       </button>
       <ul id="toy-completed-quests" className="toy-quest-items" aria-label="Completed quests" hidden={!showCompleted}>
-        {completed.map((quest) => <ToyQuestRow key={quest.id} quest={quest} busy={busy} onAction={act} />)}
+        {completed.map((quest) => <ToyQuestRow key={quest.id} quest={quest} commitments={commitments} busy={busy} onAction={act} />)}
       </ul>
     </>}
   </div>;

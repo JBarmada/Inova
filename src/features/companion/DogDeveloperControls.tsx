@@ -7,8 +7,9 @@ import { clipIds, clipLabels, type DogClip } from "./dogClips";
 
 export type DeveloperClip = DogClip | "welcome-walk";
 
-export function DogDeveloperControls({ pose, disabled, onPose, onPreview }: {
+export function DogDeveloperControls({ pose, disabled, onPose, onPreview, onPoop, pooping }: {
   pose: DogPose; disabled: boolean; onPose: () => void; onPreview: (clip: DeveloperClip) => void;
+  onPoop: () => void; pooping: boolean;
 }) {
   const state = useInova();
   const { run, busy, message } = useAction();
@@ -34,6 +35,8 @@ export function DogDeveloperControls({ pose, disabled, onPose, onPreview }: {
         {choices.map((clip) => <option key={clip} value={clip}>{clipLabels[clip]}</option>)}
       </select>
       <button disabled={disabled} onClick={() => onPreview(active)}>Play</button>
+      <button type="button" aria-label="Trigger poop animation" title="Make Inu poop"
+        disabled={disabled || pooping} onClick={onPoop}>Poop</button>
     </div>
     {message && <PixelStatus text={message} />}
   </>;

@@ -1,0 +1,26 @@
+.poop-scene { position: relative; display: inline-grid; justify-items: center; }
+.poop-dog { display: grid; transform-origin: 53% 86%; }
+.poop-scene[data-pooping] .poop-dog { animation: inu-squat 3.6s steps(5, end) both; }
+.poop-effect { position: absolute; right: 2%; bottom: 12%; width: 28px; height: 26px; pointer-events: none; z-index: 4; animation: poop-appear 3.6s steps(4, end) both; }
+.poop-pile { position: absolute; bottom: 0; left: 0; display: flex; }
+.poop-shadow { position: absolute; left: 2px; right: 0; bottom: 1px; height: 4px; background: #50301b44; border-radius: 50%; }
+.floating .poop-effect { width: 20px; height: 20px; right: 1%; }
+.floating .poop-pile svg { width: 20px; height: 20px; }
+.quest-poop-badge { display: inline-flex; vertical-align: middle; margin-left: 6px; }
+.quest-poop-reaction { display: flex; justify-content: center; margin: .25rem 0; }
+.quest-poop-reaction .dog { width: 128px; height: 128px; }
+@keyframes inu-squat {
+  0%, 80%, 100% { transform: none; }
+  15%, 33% { transform: scale(1.04, .83) translateX(-2px); }
+  44% { transform: scale(1.02, .87) translateX(1px); }
+  59% { transform: scale(1.03, .94); }
+}
+@keyframes poop-appear {
+  0%, 32% { opacity: 0; transform: translateY(-8px) scale(.7); }
+  46%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+.poop-scene[data-reduce] .poop-dog, .poop-scene[data-reduce] .poop-effect { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .poop-scene .poop-dog, .poop-scene .poop-effect { animation: none !important; }
+}

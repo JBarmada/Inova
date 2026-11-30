@@ -17,12 +17,20 @@ import { useDogInteractions } from "./useDogInteractions";
 import { HappyBone } from "./HappyBone";
 import { dueSoon, useNow } from "../quests/dueSoon";
 import type { CoatColor } from "../../shared/schema";
+import { previewPoop, useVisiblePoopReaction } from "./poopControl";
+import type { AppState } from "../../shared/schema";
+
+function companionDisplayState(state: AppState, happy: boolean, coat: CoatColor) {
+  return happy && state.pet.adopted ? { ...state, pet: { ...state.pet, mood: "happy" as const } }
+    : state.pet.adopted ? state : { ...state, pet: { ...state.pet, color: coat } };
+}
 
 export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRewardShown }: {
   floating: boolean; onToyExpanded?: (open: boolean) => void; rewardPending?: boolean; onRewardShown?: () => void;
 }) {
   const state = useInova();
   const rewarding = useRewardReaction();
+  const poop = useVisiblePoopReaction(state);
   const [name, setName] = useState("Inu");
   const [coat, setCoat] = useState<CoatColor>("shiba");
   const [welcome, setWelcome] = useState(false);
@@ -39,7 +47,7 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
     return () => clearTimeout(timer);
   }, [welcome, walking]);
   const [request, setRequest] = useState<PoseRequest>(null);
-  const { pose, ready, error } = useDogPose(state, request, walking);
+  const { pose, ready, error } = useDogPose(state, request, walking || !!poop);
   const { clip, setClip } = useCompanionClips(state, pose, rewardPending, onRewardShown);
   const { run, busy, message } = useAction();
   const { petting, reactions } = useDogReactions(setRequest, setClip);
@@ -66,17 +74,17 @@ export function PetPanel({ floating, onToyExpanded, rewardPending = false, onRew
     setWalking(false);
     if (welcome) setClip({ clip: "12-single-bark", demo: false });
   }
-  const dogState = (welcome || rewarding || petting) && state.pet.adopted ? { ...state, pet: { ...state.pet, mood: "happy" as const } }
-    : state.pet.adopted ? state : { ...state, pet: { ...state.pet, color: coat } };
+  const dogState = companionDisplayState(state, welcome || rewarding || petting, coat);
   return <section className="pet-panel" aria-label="Your companion">
     {!floating && <h2>{state.pet.adopted ? state.pet.name : "Adopt a dog"}</h2>}
     <CompanionWalkStage state={dogState} pose={pose} clip={clip} walking={walking} walkKey={walkKey}
       walkReady={walkReady} floating={floating} onWalkStart={setWalkReady}
-      onWalkComplete={completeWalk} interactions={interactions} alert={urgent} />
+      onWalkComplete={completeWalk} interactions={interactions} alert={urgent} poop={poop} />
     {welcome && !floating && <p className="welcome-message" role="status">Welcome home, {state.pet.name}!</p>}
     {!floating && state.pet.adopted && !walking && <HappyBone score={state.happiness.score} name={state.pet.name} floating={false} />}
     {floating && state.pet.adopted && <BoneQuestToy state={state} onExpandedChange={onToyExpanded} />}
-    <DogDeveloperControls pose={pose} disabled={busy || !ready} onPose={() => void run(changePose, "")} onPreview={preview} />
+    <DogDeveloperControls pose={pose} disabled={busy || !ready} onPose={() => void run(changePose, "")} onPreview={preview}
+      onPoop={() => previewPoop(state, poop, walking ? stopWalk : undefined, () => setClip(null))} pooping={!!poop} />
     {/* Floating: below the toy and controls, because the quest toy tucks up under the dog. */}
     {floating && state.pet.adopted && !walking && <HappyBone score={state.happiness.score} name={state.pet.name} floating />}
     {!state.pet.adopted ? <form onSubmit={(event) => {

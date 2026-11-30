@@ -13,6 +13,8 @@ The executable source of truth is `src/shared/schema.ts` and `src/shared/actions
 
 ## State and actions
 
+Toilet quests are detected from current quest wording and, for generic break steps, an explicit linked commitment. Classification is derived, not a new save field; the visible poop badge is the intentional exception to Dev-only category labels. Only the first successfully saved completion of an accepted toilet quest triggers the transient reaction. A Dev-only preview is presentation-only and grants no reward. No poop mess or timer is persisted.
+
 New adoption can persist a `pet.personality` of `cute`, `mean`, `sad`, or `happy`; the adoption screen chooses one randomly. Absence means legacy neutral text, not an inferred personality. Personality controls text tone only and is separate from `pet.mood`, animation and reward rules. Older builds can discard this optional field.
 
 Memory entries may have a user-selected `people`, `events`, `you`, or `misc` category; absent categories display as Misc for older saves. `memory-category` updates only this classification, leaving text and AI permission intact. Older app versions may drop this optional field when saving.

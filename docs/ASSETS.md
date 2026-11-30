@@ -1,5 +1,7 @@
 # Artwork and Audio Plan
 
+November 29: the tiny toilet-quest badge and companion poop effect use the same original code-drawn pixel SVG in `src/features/companion/PoopIcon.tsx`. The provisional crouch/drop is CSS animation around the current sprite and its equipment, not a replacement dog sprite. The optional poop cue is synthesized in `src/services/audio.ts`; no external artwork or recording was added.
+
 The standing bee at `public/dog/experiments/bee-approved-standing.png` is an AI-generated transparent-background derivative of the user-liked `docs/wardrobe-review-2026-11-24/bee-dog-reference-experiment.png`, generated from the user's dog screenshot and wardrobe concept sheet. It is a full character image used for idle standing only; matching poses and distribution review remain open.
 
 `public/dog/experiments/bee-sitting.png` is an AI-generated sitting variant based on the standing bee. Expression eye details are code-drawn separately. Pose consistency and distribution review remain open.

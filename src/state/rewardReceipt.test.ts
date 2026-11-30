@@ -59,3 +59,32 @@ it("does not persist a happy mood or trigger a reaction before a failed completi
   expect(reaction.rewardReactionActive()).toBe(false);
   vi.useRealTimers();
 });
+
+it("triggers poop only after a saved toilet quest, not on failed, duplicate or regular completions", async () => {
+  vi.useFakeTimers();
+  const initial = initialState();
+  initial.pet.adopted = true;
+  initial.settings.muted = true;
+  initial.quests = [quest("toilet", "Take a poop break"), quest("other", "Read a book")];
+  fake.load.mockResolvedValue(initial);
+  const store = await import("./store");
+  const reaction = await import("./poopReaction");
+  try {
+    await store.initialize();
+    fake.save.mockRejectedValueOnce(Error("Disk full"));
+    await expect(store.dispatchWithReceipt({ type: "complete-quest", id: "toilet" })).rejects.toThrow("Disk full");
+    expect(reaction.poopReactionSnapshot()).toBeNull();
+    await store.dispatchWithReceipt({ type: "complete-quest", id: "other" });
+    expect(reaction.poopReactionSnapshot()).toBeNull();
+    await store.dispatchWithReceipt({ type: "complete-quest", id: "toilet" });
+    const event = reaction.poopReactionSnapshot();
+    expect(event?.questId).toBe("toilet");
+    expect(fake.cue).toHaveBeenLastCalledWith("poop", true);
+    await store.dispatchWithReceipt({ type: "complete-quest", id: "toilet" });
+    expect(reaction.poopReactionSnapshot()).toBe(event);
+    vi.advanceTimersByTime(reaction.POOP_REACTION_MS);
+    expect(reaction.poopReactionSnapshot()).toBeNull();
+    await store.initialize();
+    expect(reaction.poopReactionSnapshot()).toBeNull();
+  } finally { vi.useRealTimers(); }
+});

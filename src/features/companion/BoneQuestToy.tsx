@@ -35,7 +35,7 @@ export function BoneQuestToy({ state, onExpandedChange }: { state: AppState; onE
         <h3><span aria-hidden="true">✦</span><span>Fetch a Lil' Side Quest</span><span aria-hidden="true">✦</span></h3></header>
       <ToyComposer state={state} />
       <QuestClassificationBar state={state} />
-      {quests.length > 0 ? <ToyQuestList quests={quests} muted={state.settings.muted} mounted={mounted} />
+      {quests.length > 0 ? <ToyQuestList quests={quests} commitments={state.commitments} muted={state.settings.muted} mounted={mounted} />
         : <p className="toy-empty">Every adventure starts with a little plan. Add yours above.</p>}
     </section>
   </div>;

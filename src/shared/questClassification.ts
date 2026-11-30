@@ -1,4 +1,5 @@
 import type { Commitment, Quest } from "./schema";
+import { isToiletQuest } from "./toiletQuest";
 
 const topics = {
   romance: { label: "Romance", match: /\b(date night|first date|(?:go on|plan) a date|romantic|valentine|anniversary dinner|ask .{1,40} (?:out|on a date)|love letter|dating profile)\b/i },
@@ -32,8 +33,8 @@ const topics = {
 } as const;
 
 type Topic = keyof typeof topics;
-export type QuestCategory = Topic | "general";
-export const questCategoryLabel = (category: QuestCategory) => category === "general" ? "General" : topics[category].label;
+export type QuestCategory = Topic | "general" | "toilet";
+export const questCategoryLabel = (category: QuestCategory) => category === "general" ? "General" : category === "toilet" ? "Toilet break" : topics[category].label;
 
 function titleForMatching(title: string) {
   return title.normalize("NFKD").replace(/\p{M}/gu, "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
@@ -42,11 +43,12 @@ function titleForMatching(title: string) {
 export function classifyQuest(quest: Pick<Quest, "title" | "commitmentId">, commitments: readonly Commitment[]): QuestCategory[] {
   const title = titleForMatching(quest.title);
   const source = titleForMatching(commitments.find(({ id }) => id === quest.commitmentId)?.title ?? "");
-  const categories = (Object.keys(topics) as Topic[]).filter((topic) =>
+  const categories: QuestCategory[] = (Object.keys(topics) as Topic[]).filter((topic) =>
     topic !== "ufc" && (topics[topic].match.test(title) || topics[topic].match.test(source)));
   if (isUfcAttendance(title, source)) {
     categories.push("ufc");
   }
+  if (isToiletQuest(quest, commitments)) categories.push("toilet");
   const specificGaming = categories.includes("fortnite") || categories.includes("league");
   const matched = specificGaming ? categories.filter((category) => category !== "gaming") : categories;
   return matched.length > 0 ? matched : ["general"];

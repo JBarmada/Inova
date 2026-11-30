@@ -1,8 +1,8 @@
 import { ARF_SECONDS, playBark } from "./barkSound";
 let context: AudioContext | undefined;
-const quietUntil = { click: 0, reward: 0, squeak: 0, bark: 0, book: 0 };
+const quietUntil = { click: 0, reward: 0, squeak: 0, bark: 0, book: 0, poop: 0 };
 
-export function playCue(kind: "click" | "reward" | "squeak" | "bark" | "book", muted: boolean): void {
+export function playCue(kind: "click" | "reward" | "squeak" | "bark" | "book" | "poop", muted: boolean): void {
   if (muted) return;
   try {
     context ??= new AudioContext();
@@ -17,8 +17,11 @@ export function playCue(kind: "click" | "reward" | "squeak" | "bark" | "book", m
     }
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    oscillator.type = kind === "squeak" ? "triangle" : kind === "book" ? "sawtooth" : "square";
-    if (kind === "book") {
+    oscillator.type = kind === "squeak" || kind === "poop" ? "triangle" : kind === "book" ? "sawtooth" : "square";
+    if (kind === "poop") {
+      oscillator.frequency.setValueAtTime(115, time);
+      oscillator.frequency.exponentialRampToValueAtTime(72, time + 0.16);
+    } else if (kind === "book") {
       oscillator.frequency.setValueAtTime(420, time);
       oscillator.frequency.exponentialRampToValueAtTime(180, time + 0.12);
     } else if (kind === "squeak") {
@@ -30,7 +33,7 @@ export function playCue(kind: "click" | "reward" | "squeak" | "bark" | "book", m
       oscillator.frequency.setValueAtTime(kind === "reward" ? 990 : 220, time + 0.06);
     }
     gain.gain.setValueAtTime(kind === "book" ? 0.018 : 0.035, time);
-    const duration = kind === "squeak" ? 0.25 : 0.16;
+    const duration = kind === "squeak" ? 0.25 : kind === "poop" ? 0.2 : 0.16;
     gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
     oscillator.connect(gain).connect(context.destination);
     oscillator.start(time);

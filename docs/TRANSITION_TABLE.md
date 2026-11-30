@@ -4,6 +4,8 @@ Updated November 23, 2026. **Future animation workers should start with the [To 
 
 ## Playback rules
 
+The provisional toilet-quest poop reaction is a transient CSS crouch/drop overlay using the current coat and wearable renderer, not part of the authored clip atlas. It pauses the companion's automatic rest timer while active, suppresses competing clips visually, ends after 3.6 seconds, and respects reduced motion. Only a successful new toilet quest completion or the Dev-only preview triggers it.
+
 1. Mood and posture are independent. Happy and Tired have distinct sitting and loaf faces. A mood change alone preserves posture.
 2. Standing idle sits after eight seconds. Tired sitting blinks immediately, completes the eye-only sequence, then holds the tired face for seven seconds before v36 lowering begins. A mood change or Stand command before the deadline cancels it. Duplicate mood updates, equipment, and settings do not restart it.
 3. The visible Sit action from loaf untucks and stops in sitting. A separate Stand action plays the fitted raise.

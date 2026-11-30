@@ -7,6 +7,8 @@ import { availableModel } from "../services/availableModel";
 import { initialState } from "./defaults";
 import { reduce } from "./reducer";
 import { triggerRewardReaction } from "./rewardReaction";
+import { triggerPoopReaction } from "./poopReaction";
+import { isToiletQuest } from "../shared/toiletQuest";
 import type { ItemId } from "../shared/schema";
 
 let state = initialState();
@@ -35,13 +37,17 @@ export function dispatchWithReceipt(action: Action): Promise<MutationReceipt> {
     const next = reduce(state, action);
     await saveState(next);
     const rewarded = next.rewardedQuestIds.length > state.rewardedQuestIds.length;
+    const completedQuest = action.type === "complete-quest" && rewarded && state.pet.adopted
+      ? next.quests.find((quest) => quest.id === action.id) : undefined;
+    const toilet = completedQuest && isToiletQuest(completedQuest, next.commitments);
     const adopted = !state.pet.adopted && next.pet.adopted;
     const unlocked = next.ownedItems.filter((item) => !state.ownedItems.includes(item));
     state = next;
     if (rewarded) triggerRewardReaction();
+    if (toilet) triggerPoopReaction(completedQuest.id);
     listeners.forEach((listener) => listener());
     // Background happiness updates are silent; the bone meter shows the change.
-    if (action.type !== "happiness-tick") playCue(rewarded || adopted ? "reward" : "click", state.settings.muted);
+    if (action.type !== "happiness-tick") playCue(toilet ? "poop" : rewarded || adopted ? "reward" : "click", state.settings.muted);
     return { completed: rewarded, unlocked };
   });
   queue = work.then(() => undefined);

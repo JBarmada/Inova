@@ -31,6 +31,7 @@ const examples: Record<QuestCategory, string> = {
   exploring: "Try a new route",
   goth: "Visit a haunted house",
   discord: "Organize a Discord hangout",
+  toilet: "Take a quick bathroom break",
 };
 
 const classify = (title: string, source?: string) => classifyQuest({ title, commitmentId: "c" },

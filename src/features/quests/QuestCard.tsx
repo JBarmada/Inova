@@ -5,6 +5,8 @@ import { RewardReveal, type CompletionReveal } from "./RewardReveal";
 import { useAction } from "../../shared/useAction";
 import { QuestSources } from "./QuestSources";
 import { QuestPlanning } from "./QuestPlanning";
+import { ToiletQuestBadge } from "./ToiletQuestBadge";
+import { QuestPoopReaction } from "./QuestPoopReaction";
 
 export function QuestCard({ quest }: { quest: Quest }) {
   const state = useInova();
@@ -22,7 +24,7 @@ export function QuestCard({ quest }: { quest: Quest }) {
       <label>Duration (minutes)<input type="number" min="1" max="120" step="1" required value={minutes}
         onChange={(event) => setMinutes(event.target.value)} /></label><div className="actions">
       <button disabled={busy}>Save</button><button type="button" onClick={() => { setTitle(quest.title); setMinutes(String(quest.minutes)); setEditing(false); }}>Cancel</button>
-    </div></form> : <h3>{quest.title}</h3>}<p>{quest.reason}</p>
+    </div></form> : <h3>{quest.title}<ToiletQuestBadge quest={quest} commitments={state.commitments} /></h3>}<p>{quest.reason}</p>
     <QuestSources quest={quest} state={state} />
     {quest.status === "accepted" && !editing && <QuestPlanning quest={quest} />}
     {!terminal && !editing && <div className="actions">
@@ -32,6 +34,7 @@ export function QuestCard({ quest }: { quest: Quest }) {
       <button disabled={busy} onClick={() => void run(() => dispatch({ type: "quest-status", id: quest.id, status: "deferred" }))}>Later</button>
       <button disabled={busy} onClick={() => void run(() => dispatch({ type: "quest-status", id: quest.id, status: "dismissed" }))}>Dismiss</button>
     </div>}
+    <QuestPoopReaction state={state} questId={quest.id} />
     {reveal && <RewardReveal result={reveal} />}
     {message && <p role="status">{message}</p>}
   </article>;
