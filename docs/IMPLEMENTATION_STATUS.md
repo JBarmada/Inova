@@ -1,3 +1,9 @@
+## Strict local-chat behavior evaluation — November 30, 2026
+
+`npm run evaluate:local-chat -- gemma3:4b` now sends fictional chat cases to a running supported Ollama model and checks the reply, `offerQuest`, exact `memoryQuote`, and `memoryCategory`. It exits unsuccessfully for a behavior mismatch, while keeping reply tone and unsupported claims as manual-review concerns. It is intentionally separate from `npm run check`: it requires a locally installed, running model and model behavior can vary between runs.
+
+On one development-Mac run, Gemma 3 4B passed the goal and four graduation goal-offer cases but failed 19 of 24 strict behavior cases. Common failures were offering a quest for a question or feeling, and suggesting a question or generated wording as a memory. The prompt now retains its existing companion and grounding instructions with a short final decision checklist and fictional counterexamples. One repeat failed 12 of 24 cases, seven fewer than the first run. Sampling makes this comparison directional rather than proof of reliability: false quest offers and missing or incorrect memory suggestions remain. The client-side conservative goal check and exact-quote memory filter still prevent many raw-model mistakes from reaching the user. `npm run check` passed 521 app tests, four preview tests, type checks and the production build after the prompt change.
+
 ## Quests come from the conversation — November 28, 2026
 
 The Quests page now points to the chat (Home or floating toy) as the way quests are made. The manual commitment form and "Make local AI quest" list show only when no AI can answer (no Claude key and the selected local model isn't running), keeping AGENTS.md's manual fallback, or in Dev mode. Ollama and `gemma3:4b` were installed and answered on the development Mac.

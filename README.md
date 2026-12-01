@@ -48,6 +48,8 @@ To test an animation, adopt a dog, open Settings, enable **Dev mode**, and retur
 
 Run checks with `npm run check`. Build the native app without an installer using `npm run tauri build -- --no-bundle`. Build and test the Mac app on a Mac; Windows compilation does not verify Mac behavior.
 
+With Ollama running and a supported model installed, run `npm run evaluate:local-chat -- gemma3:4b` to check fictional chat replies, quest offers, and memory suggestions. It exits unsuccessfully when the model violates an expected quest or memory behavior; review reply tone and unsupported claims manually.
+
 The wardrobe migrates validated older saves to schema v2 on the next successful action. Older app builds cannot read v2 saves, so avoid launching preserved worktree versions against the same desktop data. Browser preview and desktop saves are separate.
 
 An active home-chat goal can now exceed 240 characters after clarification. Older builds may reject a profile while such a goal is in progress; see [shared agreements](docs/SHARED_CONTRACTS.md).
