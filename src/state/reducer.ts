@@ -20,7 +20,7 @@ function changePet(state: AppState, action: Extract<Action, { type: "adopt" | "c
 
 function apply(state: AppState, action: Action): AppState {
   switch (action.type) {
-    case "chat-goal": case "chat-share": case "chat-context-exclusion": case "chat-plan-message": case "dismiss-quest-suggestion": case "chat-context": case "chat-skip": case "chat-reset": case "chat-clear": case "chat-follow-up": return changeChat(state, action);
+    case "chat-goal": case "chat-share": case "chat-context-exclusion": case "chat-plan-message": case "dismiss-quest-suggestion": case "chat-context": case "chat-skip": case "chat-reset": case "chat-clear": case "chat-follow-up": case "dismiss-chat-follow-up": return changeChat(state, action);
     case "save-chat-memory": return saveChatMemory(state, action);
     case "correct-chat-memory": return correctChatMemory(state, action);
     case "dismiss-memory-suggestion": return dismissMemorySuggestion(state, action.replyIndex, action.sourceIndex, action.quote);

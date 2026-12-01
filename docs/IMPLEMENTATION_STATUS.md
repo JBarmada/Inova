@@ -1,3 +1,7 @@
+## Dismiss a completed-quest follow-up — November 30, 2026
+
+Each completed quest can still offer an optional next-step plan, but the chat now has a **Dismiss follow-up** button beside each completed quest. It removes only that suggestion from the persisted follow-up list; it does not reopen, alter, or remove the completed quest or its earned reward. The remaining follow-ups stay available. Focused state tests cover dismissal, restart persistence, rewards, and a repeated dismissal. `npm run check` passed 522 app tests, four preview tests, source-size and asset checks, type checks, and the production build.
+
 ## Strict local-chat behavior evaluation — November 30, 2026
 
 `npm run evaluate:local-chat -- gemma3:4b` now sends fictional chat cases to a running supported Ollama model and checks the reply, `offerQuest`, exact `memoryQuote`, and `memoryCategory`. It exits unsuccessfully for a behavior mismatch, while keeping reply tone and unsupported claims as manual-review concerns. It is intentionally separate from `npm run check`: it requires a locally installed, running model and model behavior can vary between runs.

@@ -70,8 +70,7 @@ export function CompanionChat({ state }: { state: AppState }) {
       onCancel={() => setRemember(undefined)} onDone={(updated) => { setRemember(undefined); setMessage(updated ? "Memory updated." : "Saved to Memories."); }} />}
     {reflectionQuest && <ChatReflection key={reflectionQuest.id} quest={reflectionQuest} onDone={setMessage} />}
     {state.chat.contextQuestId && <p>Continuing: {state.chat.goal}</p>}
-    {!reflectionQuest && !draft && state.chat.phase === "goal" && <FollowUpOptions state={state} busy={busy}
-      onChoose={(questId) => void run(() => dispatch({ type: "chat-follow-up", questId }))} />}
+    {!reflectionQuest && !draft && state.chat.phase === "goal" && <FollowUpOptions state={state} busy={busy} onChoose={(questId) => void run(() => dispatch({ type: "chat-follow-up", questId }))} onDismiss={(questId) => void run(async () => { await dispatch({ type: "dismiss-chat-follow-up", questId }); setMessage("Follow-up dismissed."); })} />}
     {draft ? <div className="chat-plan-review">
       <PlanPreview draft={draft} onSkip={() => setDraft(skipFirstPlanStep(draft))} />
       <p><strong>{draft.quest.title}</strong> · {draft.quest.minutes} min</p>

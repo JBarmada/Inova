@@ -2,10 +2,10 @@ import type { Action } from "../shared/actions";
 import type { AppState } from "../shared/schema";
 import { chatPhrases } from "../shared/personality";
 import { clarificationForClues, goalClarification, goalClues } from "../shared/goalClarification";
-import { followUpIds } from "./followUps";
+import { followUpIds, withFollowUps } from "./followUps";
 import { MAX_CHAT_GOAL_LENGTH } from "../shared/limits";
 
-type ChatAction = Extract<Action, { type: "chat-goal" | "chat-share" | "chat-context-exclusion" | "chat-plan-message" | "dismiss-quest-suggestion" | "chat-context" | "chat-skip" | "chat-reset" | "chat-clear" | "chat-follow-up" }>;
+type ChatAction = Extract<Action, { type: "chat-goal" | "chat-share" | "chat-context-exclusion" | "chat-plan-message" | "dismiss-quest-suggestion" | "chat-context" | "chat-skip" | "chat-reset" | "chat-clear" | "chat-follow-up" | "dismiss-chat-follow-up" }>;
 
 export function changeChat(state: AppState, action: ChatAction): AppState {
   const chat = state.chat;
@@ -18,6 +18,10 @@ export function changeChat(state: AppState, action: ChatAction): AppState {
   if (action.type === "dismiss-quest-suggestion") return clearQuestSuggestion(state, action.replyIndex, action.sourceIndex);
   if (action.type === "chat-clear") return { ...state, chat: { ...chat, phase: "goal", goal: "", messages: [], contextQuestId: undefined, clarificationTurns: undefined } };
   if (action.type === "chat-reset") return { ...state, chat: { ...chat, phase: "goal", goal: "", contextQuestId: undefined, clarificationTurns: undefined } };
+  if (action.type === "dismiss-chat-follow-up") {
+    if (chat.phase !== "goal" || !followUpIds(chat).includes(action.questId)) throw Error("That follow-up is no longer available.");
+    return { ...state, chat: withFollowUps(chat, followUpIds(chat).filter((id) => id !== action.questId)) };
+  }
   if (action.type === "chat-follow-up") {
     const quest = state.quests.find((entry) => entry.id === action.questId && entry.status === "completed");
     const commitment = state.commitments.find((entry) => entry.id === quest?.commitmentId);
